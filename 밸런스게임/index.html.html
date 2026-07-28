@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>64강 아이돌 이상형 월드컵</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: #fce7f3;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 420px;
+            height: 100vh;
+            max-height: 850px;
+            background-color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            padding: 24px;
+            box-shadow: 0 10px 25px rgba(244, 114, 182, 0.15);
+            position: relative;
+            overflow: hidden;
+        }
+
+        @media (min-height: 850px) and (min-width: 420px) {
+            .container {
+                height: 90vh;
+                border-radius: 32px;
+            }
+        }
+
+        /* Header / Progress */
+        .header {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 20px;
+            margin-top: 8px;
+        }
+
+        .tournament-badge {
+            background-color: #f472b6;
+            color: #ffffff;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 0.95rem;
+            font-weight: 800;
+            margin-bottom: 8px;
+            box-shadow: 0 2px 8px rgba(244, 114, 182, 0.3);
+        }
+
+        .progress-text {
+            font-size: 1rem;
+            font-weight: 700;
+            color: #db2777;
+            margin-bottom: 8px;
+        }
+
+        .progress-bar-bg {
+            width: 100%;
+            height: 8px;
+            background-color: #fce7f3;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            width: 0%;
+            background-color: #ec4899;
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+
+        /* Game Section */
+        .game-section {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            justify-content: space-between;
+        }
+
+        .question-title {
+            font-size: 1.2rem;
+            font-weight: 800;
+            text-align: center;
+            color: #1e293b;
+            margin: 12px 0;
+            line-height: 1.4;
+            word-break: keep-all;
+        }
+
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            flex: 1;
+            justify-content: center;
+            margin-bottom: 16px;
+        }
+
+        .option-btn {
+            border: none;
+            outline: none;
+            border-radius: 24px;
+            padding: 24px 20px;
+            font-size: 1.35rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            word-break: keep-all;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.06);
+            position: relative;
+            line-height: 1.4;
+        }
+
+        .option-subtext {
+            font-size: 0.85rem;
+            font-weight: 600;
+            opacity: 0.8;
+            margin-top: 4px;
+        }
+
+        .option-a {
+            background-color: #fdf2f8;
+            color: #db2777;
+            border: 2px solid #fbcfe8;
+        }
+
+        .option-a:active {
+            transform: scale(0.97);
+            background-color: #fbcfe8;
+        }
+
+        .option-b {
+            background-color: #f0fdf4;
+            color: #16a34a;
+            border: 2px solid #bbf7d0;
+        }
+
+        .option-b:active {
+            transform: scale(0.97);
+            background-color: #bbf7d0;
+        }
+
+        .vs-circle {
+            align-self: center;
+            width: 42px;
+            height: 42px;
+            background-color: #ec4899;
+            color: #ffffff;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: 900;
+            font-size: 0.95rem;
+            box-shadow: 0 4px 10px rgba(236, 72, 153, 0.4);
+            z-index: 2;
+            margin: -10px 0;
+            border: 3px solid #ffffff;
+        }
+
+        /* Result Section */
+        .result-section {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            flex: 1;
+            text-align: center;
+            animation: fadeIn 0.5s ease;
+            overflow-y: auto;
+        }
+
+        .trophy-icon {
+            font-size: 3.5rem;
+            margin-bottom: 8px;
+            animation: bounce 1.2s infinite alternate;
+        }
+
+        .result-subtitle {
+            font-size: 1.1rem;
+            font-weight: 800;
+            color: #ec4899;
+            margin-bottom: 12px;
+        }
+
+        /* 1등 카드리스트 */
+        .winner-card {
+            background: linear-gradient(135deg, #fbcfe8 0%, #f472b6 100%);
+            color: #ffffff;
+            padding: 20px 20px;
+            border-radius: 24px;
+            width: 100%;
+            margin-bottom: 16px;
+            box-shadow: 0 8px 20px rgba(244, 114, 182, 0.35);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+        }
+
+        .rank-badge-1st {
+            background-color: #f59e0b;
+            color: #ffffff;
+            font-weight: 900;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            margin-bottom: 8px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+        }
+
+        .winner-name {
+            font-size: 1.8rem;
+            font-weight: 900;
+            margin-bottom: 4px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .winner-group {
+            font-size: 0.95rem;
+            font-weight: 600;
+            opacity: 0.95;
+            background: rgba(255, 255, 255, 0.25);
+            padding: 3px 12px;
+            border-radius: 10px;
+        }
+
+        /* 2등, 3등 서브 카드리스트 */
+        .sub-ranks-container {
+            display: flex;
+            gap: 12px;
+            width: 100%;
+            margin-bottom: 24px;
+        }
+
+        .sub-rank-card {
+            flex: 1;
+            background-color: #f8fafc;
+            border: 2px solid #e2e8f0;
+            padding: 14px 10px;
+            border-radius: 18px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .rank-badge-2nd {
+            background-color: #94a3b8;
+            color: #ffffff;
+            font-weight: 800;
+            padding: 2px 8px;
+            border-radius: 8px;
+            font-size: 0.75rem;
+            margin-bottom: 6px;
+        }
+
+        .rank-badge-3rd {
+            background-color: #b45309;
+            color: #ffffff;
+            font-weight: 800;
+            padding: 2px 8px;
+            border-radius: 8px;
+            font-size: 0.75rem;
+            margin-bottom: 6px;
+        }
+
+        .sub-rank-name {
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: #1e293b;
+            margin-bottom: 2px;
+        }
+
+        .sub-rank-group {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #64748b;
+        }
+
+        .restart-btn {
+            width: 100%;
+            padding: 16px;
+            border-radius: 18px;
+            border: none;
+            background-color: #ec4899;
+            color: #ffffff;
+            font-size: 1.1rem;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 6px 18px rgba(236, 72, 153, 0.4);
+            transition: all 0.2s ease;
+        }
+
+        .restart-btn:active {
+            transform: scale(0.98);
+            background-color: #db2777;
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes bounce {
+            from { transform: translateY(0); }
+            to { transform: translateY(-8px); }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.3s ease;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- 진행률 헤더 -->
+        <div class="header" id="header">
+            <div class="tournament-badge" id="round-badge">64강</div>
+            <div class="progress-text" id="progress-text">1 / 32</div>
+            <div class="progress-bar-bg">
+                <div class="progress-bar-fill" id="progress-bar"></div>
+            </div>
+        </div>
+
+        <!-- 게임 화면 -->
+        <div class="game-section" id="game-section">
+            <div class="question-title" id="question-title">더 호감 가는 아이돌을 선택하세요!</div>
+            
+            <div class="options-container">
+                <button class="option-btn option-a" id="option-a" onclick="selectOption(0)">
+                    <span id="name-a">아이돌 A</span>
+                    <span class="option-subtext" id="group-a">그룹명</span>
+                </button>
+                <div class="vs-circle">VS</div>
+                <button class="option-btn option-b" id="option-b" onclick="selectOption(1)">
+                    <span id="name-b">아이돌 B</span>
+                    <span class="option-subtext" id="group-b">그룹명</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- 결과 화면 -->
+        <div class="result-section" id="result-section">
+            <div class="trophy-icon">👑</div>
+            <div class="result-subtitle">최종 이상형 순위 발표!</div>
+            
+            <!-- 1위 카드리스트 -->
+            <div class="winner-card">
+                <div class="rank-badge-1st">🥇 1위 (최애)</div>
+                <div class="winner-name" id="winner-name-1">송하영</div>
+                <div class="winner-group" id="winner-group-1">프로미스나인</div>
+            </div>
+
+            <!-- 2, 3위 카드리스트 -->
+            <div class="sub-ranks-container">
+                <div class="sub-rank-card">
+                    <div class="rank-badge-2nd">🥈 2위</div>
+                    <div class="sub-rank-name" id="winner-name-2">카리나</div>
+                    <div class="sub-rank-group" id="winner-group-2">에스파</div>
+                </div>
+                <div class="sub-rank-card">
+                    <div class="rank-badge-3rd">🥉 3위</div>
+                    <div class="sub-rank-name" id="winner-name-3">장원영</div>
+                    <div class="sub-rank-group" id="winner-group-3">아이브</div>
+                </div>
+            </div>
+
+            <button class="restart-btn" onclick="initGame()">다시 하기</button>
+        </div>
+    </div>
+
+    <script>
+        // 초기 64명 아이돌 데이터 (송하영 필수 포함)
+        const initialIdols = [
+            { name: "송하영", group: "프로미스나인" },
+            { name: "장원영", group: "아이브" },
+            { name: "카리나", group: "에스파" },
+            { name: "안유진", group: "아이브" },
+            { name: "윈터", group: "에스파" },
+            { name: "민지", group: "뉴진스" },
+            { name: "해린", group: "뉴진스" },
+            { name: "하니", group: "뉴진스" },
+            { name: "다니엘", group: "뉴진스" },
+            { name: "혜인", group: "뉴진스" },
+            { name: "김채원", group: "르세라핌" },
+            { name: "카즈하", group: "르세라핌" },
+            { name: "허윤진", group: "르세라핌" },
+            { name: "홍은채", group: "르세라핌" },
+            { name: "설윤", group: "엔믹스" },
+            { name: "해원", group: "엔믹스" },
+            { name: "백지헌", group: "프로미스나인" },
+            { name: "이안", group: "하츠투하츠" },
+            { name: "스텔라", group: "하츠투하츠" },
+            { name: "박지원", group: "프로미스나인" },
+            { name: "이채영", group: "프로미스나인" },
+            { name: "이나경", group: "프로미스나인" },
+            { name: "지우", group: "하츠투하츠" },
+            { name: "태연", group: "소녀시대" },
+            { name: "윤아", group: "소녀시대" },
+            { name: "아이유", group: "솔로" },
+            { name: "나연", group: "트와이스" },
+            { name: "사나", group: "트와이스" },
+            { name: "지효", group: "트와이스" },
+            { name: "미나", group: "트와이스" },
+            { name: "다현", group: "트와이스" },
+            { name: "채영", group: "트와이스" },
+            { name: "쯔위", group: "트와이스" },
+            { name: "예지", group: "잇지" },
+            { name: "류진", group: "잇지" },
+            { name: "유나", group: "잇지" },
+            { name: "채령", group: "잇지" },
+            { name: "레이", group: "아이브" },
+            { name: "가을", group: "아이브" },
+            { name: "리즈", group: "아이브" },
+            { name: "이서", group: "아이브" },
+            { name: "지젤", group: "에스파" },
+            { name: "닝닝", group: "에스파" },
+            { name: "지수", group: "블랙핑크" },
+            { name: "제니", group: "블랙핑크" },
+            { name: "로제", group: "블랙핑크" },
+            { name: "리사", group: "블랙핑크" },
+            { name: "미연", group: "아이들" },
+            { name: "민니", group: "아이들" },
+            { name: "우기", group: "아이들" },
+            { name: "슈화", group: "아이들" },
+            { name: "소연", group: "아이들" },
+            { name: "아현", group: "베이비몬스터" },
+            { name: "아사", group: "베이비몬스터" },
+            { name: "원희", group: "아일릿" },
+            { name: "민주", group: "아일릿" },
+            { name: "이로하", group: "아일릿" },
+            { name: "윤아", group: "아일릿" },
+            { name: "모카", group: "아일릿" },
+            { name: "지우", group: "엔믹스" },
+            { name: "규진", group: "엔믹스" },
+            { name: "릴리", group: "엔믹스" },
+            { name: "나티", group: "키스오브라이프" },
+            { name: "하늘", group: "키스오브라이프" }
+        ];
+
+        let currentCandidates = []; // 현재 라운드 참여 명단
+        let nextRoundWinners = [];  // 승자 명단
+        let semiFinalLosers = [];   // 4강에서 탈락한 2명 (3,4위전용)
+        let matchIndex = 0;         // 현재 라운드 진행 대결 인덱스
+        let isThirdPlaceMatch = false; // 3,4위전 진행 중 여부
+
+        // 최종 순위 저장 변수
+        let rank1st = null;
+        let rank2nd = null;
+        let rank3rd = null;
+
+        const header = document.getElementById('header');
+        const gameSection = document.getElementById('game-section');
+        const resultSection = document.getElementById('result-section');
+        const roundBadge = document.getElementById('round-badge');
+        const progressText = document.getElementById('progress-text');
+        const progressBar = document.getElementById('progress-bar');
+        const questionTitle = document.getElementById('question-title');
+
+        const nameA = document.getElementById('name-a');
+        const groupA = document.getElementById('group-a');
+        const nameB = document.getElementById('name-b');
+        const groupB = document.getElementById('group-b');
+
+        // 배열 셔플 (랜덤 대진표 생성)
+        function shuffle(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        // 게임 초기화
+        function initGame() {
+            currentCandidates = shuffle(initialIdols);
+            nextRoundWinners = [];
+            semiFinalLosers = [];
+            matchIndex = 0;
+            isThirdPlaceMatch = false;
+
+            rank1st = null;
+            rank2nd = null;
+            rank3rd = null;
+
+            header.style.display = 'flex';
+            gameSection.style.display = 'flex';
+            resultSection.style.display = 'none';
+
+            loadMatch();
+        }
+
+        // 대결 화면 불러오기
+        function loadMatch() {
+            // 3위 결정전 모드 처리
+            if (isThirdPlaceMatch) {
+                roundBadge.innerText = "3·4위 결정전 🥉";
+                questionTitle.innerText = "3위를 결정해주세요!";
+                progressText.innerText = "1 / 1";
+                progressBar.style.width = "100%";
+
+                const idolA = semiFinalLosers[0];
+                const idolB = semiFinalLosers[1];
+
+                nameA.innerText = idolA.name;
+                groupA.innerText = idolA.group;
+                nameB.innerText = idolB.name;
+                groupB.innerText = idolB.group;
+
+                gameSection.classList.remove('fade-in');
+                void gameSection.offsetWidth;
+                gameSection.classList.add('fade-in');
+                return;
+            }
+
+            questionTitle.innerText = "더 호감 가는 아이돌을 선택하세요!";
+            const totalMatches = currentCandidates.length / 2;
+
+            // 라운드 종료 체크 -> 다음 라운드로 진행
+            if (matchIndex >= totalMatches) {
+                // 결승전까지 완료된 경우 -> 3,4위전으로
+                if (currentCandidates.length === 2) {
+                    rank1st = nextRoundWinners[0];
+                    rank2nd = (nextRoundWinners[0] === currentCandidates[0]) ? currentCandidates[1] : currentCandidates[0];
+                    
+                    isThirdPlaceMatch = true;
+                    loadMatch();
+                    return;
+                }
+
+                currentCandidates = [...nextRoundWinners];
+                nextRoundWinners = [];
+                matchIndex = 0;
+            }
+
+            const candidateCount = currentCandidates.length;
+
+            // 라운드 뱃지 문구 설정
+            if (candidateCount === 2) {
+                roundBadge.innerText = "결승전 🏆";
+            } else if (candidateCount === 4) {
+                roundBadge.innerText = "4강전";
+            } else {
+                roundBadge.innerText = `${candidateCount}강`;
+            }
+
+            // 진행률 표시
+            const currentMatchNum = matchIndex + 1;
+            const currentTotalMatches = currentCandidates.length / 2;
+
+            if (candidateCount === 2) {
+                progressText.innerText = "최종 결승전!";
+                progressBar.style.width = "100%";
+            } else {
+                progressText.innerText = `${currentMatchNum} / ${currentTotalMatches}`;
+                progressBar.style.width = `${(currentMatchNum / currentTotalMatches) * 100}%`;
+            }
+
+            // 후보 세팅
+            const idolA = currentCandidates[matchIndex * 2];
+            const idolB = currentCandidates[matchIndex * 2 + 1];
+
+            nameA.innerText = idolA.name;
+            groupA.innerText = idolA.group;
+            nameB.innerText = idolB.name;
+            groupB.innerText = idolB.group;
+
+            // 애니메이션 효과
+            gameSection.classList.remove('fade-in');
+            void gameSection.offsetWidth;
+            gameSection.classList.add('fade-in');
+        }
+
+        // 후보 선택 핸들러
+        function selectOption(index) {
+            // 3위 결정전 선택 처리
+            if (isThirdPlaceMatch) {
+                rank3rd = semiFinalLosers[index];
+                showWinner();
+                return;
+            }
+
+            const selectedIdol = currentCandidates[matchIndex * 2 + index];
+            const loserIdol = currentCandidates[matchIndex * 2 + (index === 0 ? 1 : 0)];
+
+            // 4강에서 탈락한 아이돌 보관 (3위 결정전용)
+            if (currentCandidates.length === 4) {
+                semiFinalLosers.push(loserIdol);
+            }
+
+            nextRoundWinners.push(selectedIdol);
+            matchIndex++;
+            loadMatch();
+        }
+
+        // 최종 1, 2, 3위 결과 표시
+        function showWinner() {
+            header.style.display = 'none';
+            gameSection.style.display = 'none';
+            resultSection.style.display = 'flex';
+
+            document.getElementById('winner-name-1').innerText = rank1st.name;
+            document.getElementById('winner-group-1').innerText = rank1st.group;
+
+            document.getElementById('winner-name-2').innerText = rank2nd.name;
+            document.getElementById('winner-group-2').innerText = rank2nd.group;
+
+            document.getElementById('winner-name-3').innerText = rank3rd.name;
+            document.getElementById('winner-group-3').innerText = rank3rd.group;
+        }
+
+        // 최초 실행
+        window.onload = function() {
+            initGame();
+        };
+    </script>
+</body>
+</html>
